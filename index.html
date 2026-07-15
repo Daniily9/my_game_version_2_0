@@ -1,0 +1,1733 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Страж Лісу</title>
+<style>
+:root {
+  --radius: 10px;
+  --text-primary: #f7f4ea;
+  --text-secondary: #d8ddce;
+  --text-muted: #9faa97;
+  --surface-0: rgba(7, 15, 14, 0.76);
+  --surface-1: rgba(20, 33, 27, 0.74);
+  --surface-2: rgba(22, 38, 31, 0.82);
+  --border: rgba(232, 229, 194, 0.15);
+  --border-strong: rgba(232, 229, 194, 0.25);
+  --zone-bg: url("Галявина.png");
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: #07100f; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+#g {
+  position: relative;
+  width: min(100%, 440px);
+  min-height: 100vh;
+  padding: 12px;
+  color: var(--text-primary);
+  margin: 0 auto;
+  background-image:
+    linear-gradient(180deg, rgba(5, 11, 10, 0.2), rgba(5, 11, 10, 0.88) 58%, rgba(5, 11, 10, 0.96)),
+    var(--zone-bg);
+  background-position: center;
+  background-size: cover;
+  transition: background-image 0.35s ease;
+}
+
+.tabbar { display: flex; gap: 6px; margin-top: 48px; margin-bottom: 10px; background: rgba(6, 14, 12, 0.58); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 4px; backdrop-filter: blur(14px); }
+.icon-btn { position: absolute; top: 22px; z-index: 50; width: 34px; height: 34px; border-radius: 50%; border: 0.5px solid var(--border-strong); background: rgba(8, 19, 15, 0.68); color: var(--text-primary); display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; backdrop-filter: blur(10px); transition: transform 0.12s ease, background 0.2s ease; }
+.icon-btn:active { transform: scale(0.9); }
+.icon-btn.hidden { display: none; }
+.icon-btn.fullscreen-btn { right: 22px; }
+.icon-btn.mute-btn { right: 64px; font-size: 14px; }
+
+.dmg-float-layer { position: absolute; inset: 0; pointer-events: none; z-index: 300; overflow: visible; }
+.dmg-float { position: absolute; transform: translate(-50%, 0); font-weight: 800; font-size: 15px; white-space: nowrap; text-shadow: 0 2px 6px rgba(0,0,0,0.55); animation: dmgFloatUp 0.85s ease-out forwards; }
+.dmg-float.dmg { color: #ff9a73; }
+.dmg-float.crit { color: #ffe37c; font-size: 19px; }
+.dmg-float.heal { color: #8be1b4; }
+.dmg-float.taken { color: #ff6a6a; }
+@keyframes dmgFloatUp {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+  15% { opacity: 1; transform: translate(-50%, -6px) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -48px) scale(1); }
+}
+.tab-btn { flex: 1; border: none; background: transparent; border-radius: 7px; padding: 10px 8px; font-size: 13px; font-weight: 650; color: var(--text-secondary); cursor: pointer; min-height: 44px; }
+.tab-btn.active { background: linear-gradient(180deg, rgba(208, 180, 93, 0.28), rgba(100, 131, 76, 0.22)); color: var(--text-primary); border: 0.5px solid rgba(233, 214, 143, 0.42); box-shadow: inset 0 1px rgba(255,255,255,0.08); }
+
+.subtabbar { display: flex; gap: 6px; margin-bottom: 10px; }
+.subtab-btn { flex: 1; border: 0.5px solid var(--border-strong); background: rgba(8, 19, 15, 0.64); border-radius: var(--radius); padding: 8px 6px; font-size: 12px; font-weight: 700; color: var(--text-secondary); cursor: pointer; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.subtab-btn.active { background: linear-gradient(180deg, rgba(208, 180, 93, 0.28), rgba(100, 131, 76, 0.22)); color: var(--text-primary); border-color: rgba(233, 214, 143, 0.42); }
+.subtab-panel { display: none; }
+.subtab-panel.active { display: block; }
+
+.panel { background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 10px 28px rgba(0,0,0,0.22); backdrop-filter: blur(16px); }
+.panel-title { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; font-weight: 750; }
+
+.mini-hud { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+.mini-avatar { position: relative; width: 42px; height: 42px; border-radius: 50%; background: var(--surface-1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid rgba(239, 222, 153, 0.34); box-shadow: 0 6px 18px rgba(0,0,0,0.24); }
+.mini-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center top; border-radius: 50%; }
+.mini-lvl-badge { position: absolute; bottom: -4px; right: -4px; background: #d0b45d; color: #1c1608; font-size: 11px; font-weight: 800; border-radius: 9px; min-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; padding: 0 4px; line-height: 1; border: 1px solid rgba(255,255,255,0.24); }
+.mini-bars { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.mini-bar-row { display: flex; align-items: center; gap: 6px; }
+.mini-bar-wrap { flex: 1; height: 7px; background: var(--surface-0); border-radius: 4px; overflow: hidden; }
+.mini-bar-wrap.xp { height: 4px; }
+.mini-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+.mini-bar-fill.hp { background: linear-gradient(90deg, #42c98f, #9bd65b); }
+.mini-bar-fill.xp { background: linear-gradient(90deg, #d0b45d, #f0d882); }
+.mini-bar-txt { font-size: 11px; color: var(--text-muted); min-width: 48px; text-align: right; flex-shrink: 0; }
+
+.mode-toggle { display: flex; gap: 6px; }
+.mode-btn { flex: 1; border: 0.5px solid var(--border-strong); background: rgba(8, 19, 15, 0.64); color: var(--text-secondary); border-radius: var(--radius); padding: 9px 8px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 40px; }
+.mode-btn.active { background: linear-gradient(180deg, rgba(208, 180, 93, 0.28), rgba(100, 131, 76, 0.22)); color: var(--text-primary); border-color: rgba(233, 214, 143, 0.42); }
+
+.difficulty-toggle { display: flex; flex-wrap: wrap; gap: 6px; }
+.difficulty-btn { flex: 1 1 calc(50% - 6px); border: 0.5px solid var(--border-strong); background: rgba(8, 19, 15, 0.64); color: var(--text-secondary); border-radius: var(--radius); padding: 8px 6px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 42px; text-align: center; line-height: 1.3; }
+.difficulty-btn.active { background: linear-gradient(180deg, rgba(208, 180, 93, 0.28), rgba(100, 131, 76, 0.22)); color: var(--text-primary); border-color: rgba(233, 214, 143, 0.42); }
+.difficulty-btn.hard { border-color: rgba(216, 90, 48, 0.4); }
+.difficulty-btn.hard.active { border-color: rgba(216, 90, 48, 0.7); background: linear-gradient(180deg, rgba(216, 90, 48, 0.26), rgba(100, 131, 76, 0.14)); }
+.difficulty-btn.impossible { border-color: rgba(216, 48, 48, 0.45); }
+.difficulty-btn.impossible.active { border-color: rgba(216, 48, 48, 0.8); background: linear-gradient(180deg, rgba(216, 48, 48, 0.3), rgba(80, 20, 20, 0.2)); color: #ffd5c5; }
+.difficulty-btn.hell { flex-basis: 100%; border-color: rgba(255, 90, 30, 0.5); background: linear-gradient(180deg, rgba(60, 10, 8, 0.5), rgba(8, 19, 15, 0.64)); }
+.difficulty-btn.hell.active { border-color: rgba(255, 120, 40, 0.9); background: linear-gradient(180deg, rgba(216, 48, 20, 0.4), rgba(90, 16, 10, 0.32)); color: #ffdcb0; box-shadow: 0 0 14px rgba(216, 60, 20, 0.35); }
+.difficulty-btn.hell:not(.locked) { animation: hellPulse 2.2s ease-in-out infinite; }
+@keyframes hellPulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(216, 60, 20, 0); }
+  50% { box-shadow: 0 0 10px rgba(216, 60, 20, 0.28); }
+}
+.diff-mult { display: block; font-size: 9px; color: var(--text-muted); margin-top: 2px; font-weight: 700; }
+.difficulty-btn.active .diff-mult { color: #f0d882; }
+.difficulty-btn.locked { opacity: 0.6; }
+.diff-req { display: block; font-size: 9px; color: #ffb09a; margin-top: 2px; font-weight: 800; }
+.attack-btn { width: 100%; margin-top: 8px; border: 0.5px solid rgba(216, 90, 48, 0.6); background: rgba(216, 90, 48, 0.22); color: #ffd5c5; border-radius: var(--radius); padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; min-height: 48px; }
+.attack-btn.hidden { display: none; }
+
+/* ---------- Press feedback (усі клікабельні кнопки) ---------- */
+.tab-btn, .subtab-btn, .mode-btn, .attack-btn, .zone-btn, .skill-btn, .item-btn, .upgrade-btn, .reset-btn, .artifact-card {
+  transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.tab-btn:active,
+.subtab-btn:active,
+.mode-btn:active,
+.attack-btn:active,
+.zone-btn:active:not(.locked),
+.skill-btn:active:not(:disabled),
+.item-btn:active:not(.locked),
+.upgrade-btn:active:not(:disabled),
+.reset-btn:active,
+.artifact-card:active {
+  transform: scale(0.94);
+}
+
+/* ---------- Перехід між розділами / зонами ---------- */
+@keyframes panelFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.tab-fade-in { animation: panelFadeIn 0.26s ease; }
+
+@keyframes zonePulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+.zone-btn.active { animation: zonePulse 0.28s ease; }
+
+@keyframes upgradeFlash {
+  0% { background: rgba(66, 201, 143, 0.32); }
+  100% { background: transparent; }
+}
+.upgrade-flash { animation: upgradeFlash 0.55s ease; border-radius: 8px; }
+
+@keyframes upgradeHoldPulse {
+  0%, 100% { transform: scale(0.94); }
+  50% { transform: scale(0.99); }
+}
+.upgrade-btn.holding { animation: upgradeHoldPulse 0.32s ease-in-out infinite; }
+
+.encounter-panel { padding: 10px; }
+.enemy-sprite { width: 100%; height: 172px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; text-align: center; margin: 0 0 10px; border-radius: 9px; border: 0.5px solid rgba(239, 222, 153, 0.2); background: radial-gradient(circle at 50% 72%, rgba(209, 180, 93, 0.22), rgba(13, 23, 19, 0.76) 56%, rgba(5, 11, 10, 0.72)); font-size: 48px; }
+.enemy-sprite img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 18px 24px rgba(0,0,0,0.42)); }
+.enemy-sprite.fallback { align-items: center; }
+.enemy-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.enemy-head .name { font-size: 14px; font-weight: 800; }
+.enemy-head .lvl { font-size: 11px; color: var(--text-muted); }
+.hp-bar-wrap { background: var(--surface-0); border-radius: 4px; height: 8px; overflow: hidden; margin: 4px 0; }
+.hp-bar { height: 100%; border-radius: 4px; transition: width 0.3s; }
+.enemy-hp { background: linear-gradient(90deg, #d85a30, #f0a052); }
+.hero-hp { background: linear-gradient(90deg, #42c98f, #9bd65b); }
+.xp-bar { background: linear-gradient(90deg, #d0b45d, #f0d882); }
+.hp-txt-sm { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+.chapter-tabbar { display: flex; gap: 16px; margin-bottom: 4px; }
+.chapter-tab-btn { border: none; background: transparent; padding: 4px 0 8px; font-size: 15px; font-weight: 800; color: var(--text-muted); cursor: pointer; position: relative; }
+.chapter-tab-btn.active { color: var(--text-primary); }
+.chapter-tab-btn.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #d0b45d; }
+.chapter-tab-btn.locked { color: rgba(159, 170, 151, 0.55); }
+.chapter-label { font-size: 11px; color: var(--text-muted); font-weight: 700; margin: -2px 0 8px; letter-spacing: 0.02em; }
+.zone-scroll { display: flex; flex-wrap: wrap; gap: 6px; }
+.zone-btn { position: relative; font-size: 12px; border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 8px 10px; cursor: pointer; background-color: rgba(8, 19, 15, 0.64); background-size: cover; background-position: center; color: var(--text-primary); min-height: 64px; font-weight: 650; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 3px; flex: 1 1 132px; overflow: hidden; isolation: isolate; }
+.zone-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6,14,12,0.28) 0%, rgba(6,14,12,0.55) 55%, rgba(4,10,8,0.86) 100%); transition: background 0.2s ease; }
+.zone-btn .zone-name, .zone-btn .zone-req { text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+.zone-btn.active { border-color: rgba(240, 216, 130, 0.74); color: #fff7d7; }
+.zone-btn.active::before { background: linear-gradient(180deg, rgba(208,180,93,0.16) 0%, rgba(6,14,12,0.5) 55%, rgba(4,10,8,0.82) 100%); }
+.zone-btn.locked { opacity: 0.72; }
+.zone-btn.locked::before { background: linear-gradient(180deg, rgba(6,14,12,0.55) 0%, rgba(6,14,12,0.72) 55%, rgba(4,10,8,0.92) 100%); }
+.zone-name { line-height: 1.15; }
+.zone-req { font-size: 10px; line-height: 1.2; color: var(--text-muted); font-weight: 800; }
+.zone-btn.active .zone-req { color: #f0d882; }
+.zone-btn.locked .zone-req { color: #ffb09a; }
+
+.skill-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.skill-btn { border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 10px 4px; font-size: 11px; cursor: pointer; background: rgba(8, 19, 15, 0.64); color: var(--text-primary); text-align: center; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.skill-btn:disabled { opacity: 0.4; }
+.skill-btn .emo { font-size: 17px; }
+.skill-icon { width: 30px; height: 30px; object-fit: contain; border-radius: 6px; }
+.skill-btn .cd { font-size: 11px; color: var(--text-muted); }
+.skill-btn.active { border-color: rgba(216, 90, 48, 0.7); background: rgba(216, 90, 48, 0.18); color: #ffd5c5; }
+
+.log { background: rgba(6, 14, 12, 0.72); border-radius: 8px; padding: 8px 10px; height: 84px; overflow-y: auto; font-size: 11px; color: var(--text-secondary); line-height: 1.6; border: 0.5px solid rgba(255,255,255,0.08); }
+#tab-log .log { height: calc(100vh - 180px); min-height: 320px; }
+
+.howto-step { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+.howto-step:last-child { margin-bottom: 0; }
+.howto-emo { font-size: 18px; flex-shrink: 0; line-height: 1.4; width: 24px; height: 24px; text-align: center; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.howto-emo img { width: 22px; height: 22px; object-fit: contain; border-radius: 5px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35)); }
+.howto-step-body { flex: 1; min-width: 0; }
+.howto-step-title { font-size: 13px; font-weight: 750; color: var(--text-primary); margin-bottom: 3px; }
+.howto-step-text { font-size: 12px; line-height: 1.55; color: var(--text-secondary); }
+.howto-step-text b { color: var(--text-primary); font-weight: 700; }
+.howto-rarities { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.howto-rarity-chip { border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700; border: 0.5px solid var(--border-strong); }
+.howto-rarity-chip.common { color: #c6c9c4; }
+.howto-rarity-chip.uncommon { color: #7ee3a2; }
+.howto-rarity-chip.rare { color: #82c1ff; }
+.howto-rarity-chip.epic { color: #ff938b; }
+.howto-rarity-chip.legendary { color: #ffe37c; }
+.howto-rarity-chip.mythic { color: #d9b3ff; }
+.log-line.dmg { color: #ff9a73; }
+.log-line.heal { color: #8be1b4; }
+.log-line.loot { color: #f0d882; }
+.log-line.lvl { color: #f1c45f; font-weight: 700; }
+.log-line.artifact-common { color: #c6c9c4; }
+.log-line.artifact-uncommon { color: #7ee3a2; }
+.log-line.artifact-rare { color: #82c1ff; }
+.log-line.artifact-epic { color: #ff938b; }
+.log-line.artifact-legendary { color: #ffe37c; font-weight: 700; }
+.log-line.artifact-mythic { color: #d9b3ff; font-weight: 800; }
+
+.stat-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 7px 0; border-bottom: 0.5px solid var(--border); }
+.stat-row:last-child { border-bottom: none; }
+.stat-val { font-weight: 500; }
+.gold-badge { display: inline-block; background: #f0d882; color: #3d2b07; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 800; }
+
+.item-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.item-btn { border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 9px 11px; font-size: 12px; cursor: pointer; text-align: left; background: rgba(8, 19, 15, 0.64); color: var(--text-primary); min-height: 50px; }
+.item-icon { width: 28px; height: 28px; object-fit: contain; vertical-align: -9px; margin-right: 6px; border-radius: 5px; }
+.item-btn.equipped { border-color: rgba(66, 201, 143, 0.64); background: rgba(66, 201, 143, 0.16); color: #dcfff0; }
+.item-btn .item-stat { font-size: 11px; color: var(--text-muted); display: block; margin-top: 3px; }
+.item-btn.equipped .item-stat { color: #9be6c4; }
+.item-btn.locked { opacity: 0.4; }
+
+.artifact-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.artifact-chip { border: 0.5px solid var(--border-strong); border-radius: 999px; padding: 4px 8px; background: rgba(8, 19, 15, 0.64); color: var(--text-secondary); font-size: 11px; font-weight: 700; }
+.artifact-list { display: flex; flex-direction: column; gap: 6px; }
+.artifact-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.artifact-card, .artifact-modal { --rarity: #9aa09a; }
+.artifact-card.common, .artifact-modal.common { --rarity: #9aa09a; }
+.artifact-card.uncommon, .artifact-modal.uncommon { --rarity: #56c781; }
+.artifact-card.rare, .artifact-modal.rare { --rarity: #4fa2ff; }
+.artifact-card.epic, .artifact-modal.epic { --rarity: #e75f55; }
+.artifact-card.legendary, .artifact-modal.legendary { --rarity: #f0d15b; }
+.artifact-card.mythic, .artifact-modal.mythic { --rarity: #b25fff; }
+.artifact-card.mythic { box-shadow: 0 0 14px rgba(178, 95, 255, 0.28); }
+.artifact-card { display: flex; flex-direction: column; align-items: center; gap: 5px; border: 1.5px solid color-mix(in srgb, var(--rarity), transparent 30%); border-radius: var(--radius); padding: 8px 6px 9px; background: linear-gradient(180deg, color-mix(in srgb, var(--rarity), transparent 86%), rgba(8, 19, 15, 0.68)); cursor: pointer; font-family: inherit; }
+.artifact-icon-lg { width: 64px; height: 64px; border-radius: 8px; object-fit: contain; background: rgba(6, 14, 12, 0.55); }
+.artifact-lvl { font-size: 11px; font-weight: 800; color: var(--text-primary); }
+.artifact-bonus { font-size: 10px; color: var(--text-secondary); line-height: 1.25; text-align: center; }
+.artifact-empty { color: var(--text-muted); font-size: 12px; padding: 6px 0; grid-column: 1 / -1; }
+
+.artifact-modal-overlay { position: fixed; inset: 0; background: rgba(3, 7, 6, 0.72); display: flex; align-items: center; justify-content: center; z-index: 600; padding: 20px; backdrop-filter: blur(2px); }
+.artifact-modal-overlay.hidden { display: none; }
+.artifact-modal { width: 100%; max-width: 300px; text-align: center; background: var(--surface-2); border: 1.5px solid color-mix(in srgb, var(--rarity), transparent 30%); border-radius: 16px; padding: 20px 18px 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+.artifact-modal-img { width: 120px; height: 120px; object-fit: contain; border-radius: 10px; background: rgba(6, 14, 12, 0.55); margin-bottom: 12px; }
+.artifact-modal-name { font-size: 15px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px; }
+.artifact-modal-rarity { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800; background: color-mix(in srgb, var(--rarity), transparent 78%); color: var(--text-primary); margin-bottom: 12px; }
+.artifact-modal-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.artifact-modal-close { margin-top: 16px; border: 0.5px solid var(--border-strong); background: rgba(8, 19, 15, 0.64); color: var(--text-primary); border-radius: var(--radius); padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer; min-width: 120px; }
+
+.confirm-modal-overlay { position: fixed; inset: 0; background: rgba(3, 7, 6, 0.72); display: flex; align-items: center; justify-content: center; z-index: 700; padding: 20px; backdrop-filter: blur(2px); }
+.confirm-modal-overlay.hidden { display: none; }
+.confirm-modal { width: 100%; max-width: 300px; text-align: center; background: var(--surface-2); border: 1.5px solid var(--border-strong); border-radius: 16px; padding: 20px 18px 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+.confirm-modal-title { font-size: 15px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; }
+.confirm-modal-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px; }
+.confirm-modal-actions { display: flex; gap: 8px; }
+.confirm-modal-btn { flex: 1; border: 0.5px solid var(--border-strong); background: rgba(8, 19, 15, 0.64); color: var(--text-primary); border-radius: var(--radius); padding: 10px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 42px; transition: transform 0.12s ease; }
+.confirm-modal-btn:active { transform: scale(0.94); }
+.confirm-modal-btn.danger { border-color: rgba(216, 90, 48, 0.6); background: rgba(216, 90, 48, 0.22); color: #ffd5c5; }
+
+.upgrade-btn { font-size: 12px; border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 9px 10px; cursor: pointer; background: rgba(8, 19, 15, 0.64); color: var(--text-primary); width: 100%; margin-top: 6px; min-height: 44px; }
+.upgrade-btn:disabled { opacity: 0.4; }
+.reset-btn { font-size: 12px; font-weight: 750; border: 0.5px solid rgba(216, 90, 48, 0.55); border-radius: var(--radius); padding: 10px; cursor: pointer; background: rgba(216, 90, 48, 0.14); color: #ffb09a; width: 100%; min-height: 44px; }
+.hero-card { text-align: center; }
+.hero-portrait { width: 100%; height: 188px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border-radius: 10px; border: 0.5px solid rgba(239, 222, 153, 0.2); background: radial-gradient(circle at 50% 72%, rgba(208, 180, 93, 0.22), rgba(13, 23, 19, 0.78) 60%); }
+.hero-portrait img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 18px 24px rgba(0,0,0,0.42)); }
+.character-name { margin-top: 8px; font-size: 12px; color: var(--text-secondary); font-weight: 800; }
+
+@media (min-width: 520px) {
+  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; }
+  #g { min-height: min(860px, calc(100vh - 36px)); border-radius: 24px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,0.42); }
+}
+
+/* ---------- Loading screen ---------- */
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 32px 22px 28px;
+  text-align: center;
+  color: var(--text-primary);
+  background-image:
+    linear-gradient(180deg, rgba(4, 9, 8, 0.35) 0%, rgba(4, 9, 8, 0.55) 45%, rgba(3, 7, 6, 0.94) 100%),
+    var(--zone-bg);
+  background-position: center;
+  background-size: cover;
+  transition: opacity 0.6s ease;
+}
+#loading-screen.hide { opacity: 0; pointer-events: none; }
+
+.loading-brand {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 22px;
+}
+.loading-title {
+  font-size: clamp(34px, 11vw, 52px);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  margin: 0;
+  color: #e8b455;
+  text-shadow:
+    0 1px 0 #7a5420,
+    0 2px 0 #6a4718,
+    0 3px 0 #5a3d14,
+    0 4px 6px rgba(0,0,0,0.55),
+    0 14px 22px rgba(0,0,0,0.5);
+}
+.loading-tagline {
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+  background: rgba(10, 20, 16, 0.55);
+  border: 0.5px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 7px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.loading-tagline .diamond { color: #d0b45d; font-size: 10px; }
+
+.loading-bottom { width: 100%; max-width: 360px; }
+.loading-status { font-size: 13px; font-weight: 700; color: var(--text-primary); margin-top: 22px; margin-bottom: 10px; }
+.loading-bar-row { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 300px; }
+.loading-bar-wrap { flex: 1; height: 10px; border-radius: 6px; background: rgba(6, 14, 12, 0.7); border: 0.5px solid var(--border-strong); overflow: hidden; }
+.loading-bar-fill { height: 100%; width: 0%; border-radius: 6px; background: linear-gradient(90deg, #6bbf3f, #a6e05a); box-shadow: 0 0 10px rgba(166, 224, 90, 0.55); transition: width 0.25s ease; }
+.loading-pct { font-size: 12px; font-weight: 800; color: #a6e05a; min-width: 34px; text-align: right; }
+
+.loading-tip { display: flex; gap: 9px; align-items: flex-start; text-align: left; background: rgba(8, 19, 15, 0.6); border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 14px; min-height: 54px; }
+.loading-tip .leaf { font-size: 15px; flex-shrink: 0; line-height: 1.3; }
+.loading-tip .tip-text { font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
+.loading-tip .tip-label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #d0b45d; font-weight: 800; margin-bottom: 2px; }
+
+.loading-footer { font-size: 10px; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 8px; letter-spacing: 0.02em; }
+.loading-footer .diamond { color: rgba(208, 180, 93, 0.6); font-size: 9px; }
+</style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loading-brand">
+    <h1 class="loading-title">СТРАЖ<br>ЛІСУ</h1>
+    <div class="loading-tagline"><span class="diamond">◆</span>Твій шлях. Твоя сила. Твоя легенда.<span class="diamond">◆</span></div>
+    <div class="loading-status" id="loading-status">Входиш у ліс...</div>
+    <div class="loading-bar-row">
+      <div class="loading-bar-wrap"><div class="loading-bar-fill" id="loading-bar-fill"></div></div>
+      <span class="loading-pct" id="loading-pct">0%</span>
+    </div>
+  </div>
+  <div class="loading-bottom">
+    <div class="loading-tip">
+      <span class="leaf">🍃</span>
+      <span class="tip-text"><span class="tip-label">Порада</span><span id="loading-tip-text"></span></span>
+    </div>
+    <div class="loading-footer"><span class="diamond">◆</span>Не закривай гру під час завантаження<span class="diamond">◆</span></div>
+  </div>
+</div>
+
+<div id="g">
+  <div class="dmg-float-layer" id="dmg-float-layer" aria-hidden="true"></div>
+  <button class="icon-btn mute-btn" id="mute-btn" title="Звук">🔊</button>
+  <button class="icon-btn fullscreen-btn" id="fullscreen-btn" title="Повний екран">⛶</button>
+  <div class="tabbar">
+    <button class="tab-btn active" id="tab-btn-battle">Бій</button>
+    <button class="tab-btn" id="tab-btn-hero">Герой</button>
+    <button class="tab-btn" id="tab-btn-log">Журнал</button>
+    <button class="tab-btn" id="tab-btn-howto">Як грати?</button>
+  </div>
+
+  <div id="tab-battle">
+    <div class="panel mini-hud">
+      <div class="mini-avatar" id="mini-avatar"><img src="Страж лісу.png" alt="Страж лісу"><span class="mini-lvl-badge" id="mini-lvl">1</span></div>
+      <div class="mini-bars">
+        <div class="mini-bar-row">
+          <div class="mini-bar-wrap"><div class="mini-bar-fill hp" id="mini-hp-fill" style="width:100%"></div></div>
+          <span class="mini-bar-txt" id="mini-hp-txt">50/50</span>
+        </div>
+        <div class="mini-bar-row">
+          <div class="mini-bar-wrap xp"><div class="mini-bar-fill xp" id="mini-xp-fill" style="width:0%"></div></div>
+          <span class="mini-bar-txt" id="mini-xp-txt">0/50</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel encounter-panel">
+      <div class="enemy-sprite" id="enemy-sprite" aria-label="Ворог"></div>
+      <div class="enemy-head">
+        <span class="name" id="enemy-name">Лісовий Вовк</span>
+        <span class="lvl" id="enemy-lvl-badge">ур.1</span>
+      </div>
+      <div class="hp-bar-wrap"><div class="hp-bar enemy-hp" id="enemy-hp-bar" style="width:100%"></div></div>
+      <div class="hp-txt-sm" id="enemy-hp-txt">30 / 30</div>
+    </div>
+
+    <div class="panel">
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="mode-btn-auto">Авто</button>
+        <button class="mode-btn" id="mode-btn-manual">Вручну</button>
+      </div>
+      <button class="attack-btn hidden" id="attack-btn">Атакувати</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Навички</div>
+      <div class="skill-grid" id="skill-grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="chapter-tabbar" id="chapter-tabbar"></div>
+      <div class="chapter-label" id="chapter-label"></div>
+      <div class="zone-scroll" id="zone-btns"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Складність</div>
+      <div class="difficulty-toggle" id="difficulty-toggle"></div>
+    </div>
+  </div>
+
+  <div id="tab-hero" style="display:none">
+    <div class="panel hero-card">
+      <div class="hero-portrait"><img src="Страж лісу.png" alt="Страж лісу"></div>
+      <div class="character-name" id="character-name">Страж Лісу</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Характеристики</div>
+      <div class="stat-row"><span>Рівень</span><span class="stat-val" id="hero-lvl">1</span></div>
+      <div style="padding:6px 0">
+        <div class="stat-row" style="border:none;padding:0 0 4px"><span>HP</span><span class="stat-val" id="hero-hp-txt">50 / 50</span></div>
+        <div class="hp-bar-wrap"><div class="hp-bar hero-hp" id="hero-hp-bar" style="width:100%"></div></div>
+      </div>
+      <div style="padding:6px 0">
+        <div class="stat-row" style="border:none;padding:0 0 4px"><span>Досвід</span><span class="stat-val" id="hero-xp-txt">0 / 50</span></div>
+        <div class="hp-bar-wrap"><div class="hp-bar xp-bar" id="hero-xp-bar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-row"><span>Атака</span><span class="stat-val" id="hero-atk">5</span></div>
+      <div class="stat-row"><span>Захист</span><span class="stat-val" id="hero-def">2</span></div>
+      <div class="stat-row" style="border:none"><span>Золото</span><span class="gold-badge" id="hero-gold">0</span></div>
+    </div>
+
+    <div class="subtabbar">
+      <button class="subtab-btn active" id="subtab-btn-artifacts">Артефакти</button>
+      <button class="subtab-btn" id="subtab-btn-weapon">Зброя</button>
+      <button class="subtab-btn" id="subtab-btn-armor">Броня</button>
+      <button class="subtab-btn" id="subtab-btn-evolution">Еволюція</button>
+    </div>
+
+    <div class="subtab-panel active" id="subtab-artifacts">
+      <div class="panel">
+        <div class="artifact-summary" id="artifact-summary"></div>
+        <div class="artifact-list" id="artifact-list"></div>
+      </div>
+    </div>
+
+    <div class="subtab-panel" id="subtab-weapon">
+      <div class="panel">
+        <div class="item-grid" id="weapon-grid"></div>
+      </div>
+    </div>
+
+    <div class="subtab-panel" id="subtab-armor">
+      <div class="panel">
+        <div class="item-grid" id="armor-grid"></div>
+      </div>
+    </div>
+
+    <div class="subtab-panel" id="subtab-evolution">
+      <div class="panel" id="evolution-panel"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Прокачка</div>
+      <div id="upgrade-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-log" style="display:none">
+    <div class="panel">
+      <div class="panel-title">Журнал</div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <div id="tab-howto" style="display:none">
+    <div class="panel">
+      <div class="panel-title">Основи гри</div>
+      <div class="howto-step">
+        <span class="howto-emo"><img src="auto.png" alt=""></span>
+        <div class="howto-step-body">
+          <div class="howto-step-title">Автобій</div>
+          <div class="howto-step-text">Страж Лісу б'ється <b>автоматично</b> — просто відкрий вкладку «Бій» і дивись за боєм. Ти завдаєш і отримуєш удари по черзі, поки ворог або ти не впадете. Гра йде навіть без активних дій.</div>
+        </div>
+      </div>
+      <div class="howto-step">
+        <span class="howto-emo"><img src="mode.png" alt=""></span>
+        <div class="howto-step-body">
+          <div class="howto-step-title">Режим бою</div>
+          <div class="howto-step-text">Перемикачем «Авто / Вручну» над зоною обирай стиль гри: в <b>авто</b> Страж атакує сам, а у режимі <b>вручну</b> удари завдаються лише кнопкою «Атакувати» — ворог при цьому все одно продовжує бити тебе за своїм таймером.</div>
+        </div>
+      </div>
+      <div class="howto-step">
+        <span class="howto-emo"><img src="location.png" alt=""></span>
+        <div class="howto-step-body">
+          <div class="howto-step-title">Зони</div>
+          <div class="howto-step-text">У блоці «Зона» обирай локацію для бою. Кожна наступна зона відкривається за <b>рівнем героя</b> і містить сильніших ворогів, більше золота та власний набір артефактів.</div>
+        </div>
+      </div>
+      <div class="howto-step">
+        <span class="howto-emo"><img src="skill.png" alt=""></span>
+        <div class="howto-step-body">
+          <div class="howto-step-title">Навички</div>
+          <div class="howto-step-text">Активуй навички вручну кнопками в блоці «Навички» — потужна атака, лікування чи регенерація. Після використання діє <b>перезарядка (КД)</b>, нові навички відкриваються з ростом рівня.</div>
+        </div>
+      </div>
+      <div class="howto-step">
+        <span class="howto-emo"><img src="level up.png" alt=""></span>
+        <div class="howto-step-body">
+          <div class="howto-step-title">Рівень і досвід</div>
+          <div class="howto-step-text">За перемогу над ворогом ти отримуєш <b>досвід (XP)</b>. Заповнена шкала XP дає новий рівень: більше HP, сильнішу атаку та доступ до нових зон і навичок.</div>
+        </div>
+      </div>
+      <div class="howto-step">
+        <span class="howto-emo"><img src="gold.png" alt=""></span>
+        <div class="howto-step-body">
+          <div class="howto-step-title">Золото</div>
+          <div class="howto-step-text">Перемоги також приносять золото — витрачай його на вкладці «Герой»: купуй <b>зброю та броню</b> або покращуй базові характеристики в блоці «Прокачка».</div>
+        </div>
+      </div>
+      <div class="howto-step">
+        <span class="howto-emo"><img src="knife.png" alt=""></span>
+        <div class="howto-step-body">
+          <div class="howto-step-title">Зброя та броня</div>
+          <div class="howto-step-text">На вкладці «Герой» → «Зброя» / «Броня» обирай спорядження. Кожен предмет купується один раз і додає атаку чи захист; одягнений предмет підсвічено як «Одягнено». Сильніші предмети відкриваються з рівнем.</div>
+        </div>
+      </div>
+      <div class="howto-step">
+        <span class="howto-emo"><img src="arti.png" alt=""></span>
+        <div class="howto-step-body">
+          <div class="howto-step-title">Артефакти</div>
+          <div class="howto-step-text">Після перемог артефакти можуть випадати випадково залежно від зони. Однакові артефакти <b>підвищують рівень</b> і посилюють бонус. Натисни на артефакт у списку, щоб побачити деталі.</div>
+          <div class="howto-rarities">
+            <span class="howto-rarity-chip common">Звичайний</span>
+            <span class="howto-rarity-chip uncommon">Незвичайний</span>
+            <span class="howto-rarity-chip rare">Рідкісний</span>
+            <span class="howto-rarity-chip epic">Епічний</span>
+            <span class="howto-rarity-chip legendary">Легендарний</span>
+            <span class="howto-rarity-chip mythic">Міфічний</span>
+          </div>
+        </div>
+      </div>
+      <div class="howto-step">
+        <span class="howto-emo"><img src="save.png" alt=""></span>
+        <div class="howto-step-body">
+          <div class="howto-step-title">Збереження</div>
+          <div class="howto-step-text">Прогрес зберігається автоматично на цьому пристрої — після кожної важливої дії та періодично під час бою. Просто закривай гру, коли завгодно, і повертайся пізніше.</div>
+        </div>
+      </div>
+      <div class="howto-step">
+        <span class="howto-emo"><img src="book.png" alt=""></span>
+        <div class="howto-step-body">
+          <div class="howto-step-title">Журнал</div>
+          <div class="howto-step-text">Усі події бою — шкода, лікування, здобич, підвищення рівня — фіксуються на вкладці «Журнал», щоб ти нічого не пропустив.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Налаштування</div>
+      <button class="reset-btn" id="reset-btn">Скинути прогрес</button>
+    </div>
+  </div>
+</div>
+
+<div class="artifact-modal-overlay hidden" id="artifact-modal-overlay">
+  <div class="artifact-modal" id="artifact-modal">
+    <img class="artifact-modal-img" id="artifact-modal-img" src="" alt="">
+    <div class="artifact-modal-name" id="artifact-modal-name"></div>
+    <div class="artifact-modal-rarity" id="artifact-modal-rarity"></div>
+    <div class="artifact-modal-desc" id="artifact-modal-desc"></div>
+    <button class="artifact-modal-close" id="artifact-modal-close">Закрити</button>
+  </div>
+</div>
+
+<div class="confirm-modal-overlay hidden" id="reset-confirm-overlay">
+  <div class="confirm-modal">
+    <div class="confirm-modal-title">Скинути прогрес?</div>
+    <div class="confirm-modal-desc">Рівень, спорядження, артефакти й золото буде втрачено. Цю дію не можна скасувати.</div>
+    <div class="confirm-modal-actions">
+      <button class="confirm-modal-btn" id="reset-cancel-btn">Скасувати</button>
+      <button class="confirm-modal-btn danger" id="reset-confirm-btn">Так, скинути</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const HERO_IMAGE = "Страж лісу.png";
+const HERO_IMAGE_EVOLVED = "Темний страж тіней.png";
+function heroImage() { return hero.evolved ? HERO_IMAGE_EVOLVED : HERO_IMAGE; }
+const ARTIFACT_RARITIES = [
+  { id:"common", name:"Звичайний", chance:26 },
+  { id:"uncommon", name:"Незвичайний", chance:13 },
+  { id:"rare", name:"Рідкісний", chance:6 },
+  { id:"epic", name:"Епічний", chance:3 },
+  { id:"legendary", name:"Легендарний", chance:1.5 },
+  { id:"mythic", name:"Міфічний", chance:0.5 }
+];
+const CHAPTERS = [
+  { id:1, name:"Початок" },
+  { id:2, name:"Тіньові Землі" }
+];
+const DIFFICULTIES = [
+  { id:"easy", name:"Легкий", xpMult:1, atkMult:1, hpMult:1, artifactMult:1, unlockLvl:1 },
+  { id:"normal", name:"Нормальний", xpMult:2, atkMult:2, hpMult:1, artifactMult:1.15, unlockLvl:6 },
+  { id:"hard", name:"Складний", xpMult:3, atkMult:3, hpMult:1.5, artifactMult:1.35, unlockLvl:14, requiresEvolution:true },
+  { id:"impossible", name:"Неможливо", xpMult:5, atkMult:5, hpMult:2, artifactMult:1.6, unlockLvl:20, requiresEvolution:true },
+  { id:"hell", name:"Пекельний", xpMult:10, atkMult:10, hpMult:3, artifactMult:2, unlockLvl:28, requiresEvolution:true }
+];
+function currentDifficulty() { return DIFFICULTIES.find(d => d.id === hero.difficulty) || DIFFICULTIES[0]; }
+function isDifficultyUnlocked(d) {
+  if (hero.lvl < (d.unlockLvl || 1)) return false;
+  if (d.requiresEvolution && !hero.evolved) return false;
+  return true;
+}
+function difficultyRequirementText(d) {
+  if (d.requiresEvolution && !hero.evolved) return "Потрібна Еволюція";
+  if (hero.lvl < (d.unlockLvl || 1)) return "Рівень " + d.unlockLvl + " (" + hero.lvl + "/" + d.unlockLvl + ")";
+  return null;
+}
+const ZONES = [
+  { name:"Галявина", emoji:"🌿", bg:"Галявина.png", minLvl:1, chapter:1, artifacts:[
+    { id:"meadow_moss", name:"Моховий оберіг", rarity:"common", stat:"maxhp", value:8, maxLevel:50, image:"Моховий оберіг.png" },
+    { id:"green_feather", name:"Зелене перо", rarity:"uncommon", stat:"def", value:1, maxLevel:50, image:"Зелене перо.png" },
+    { id:"wolf_fang", name:"Ікло вовка", rarity:"rare", stat:"atk", value:2, maxLevel:50, image:"Ікло вовка.png" },
+    { id:"boar_heart", name:"Серце кабаниці", rarity:"epic", stat:"maxhp", value:28, maxLevel:50, image:"Серце кабаниці.png" },
+    { id:"first_crown", name:"Крона першої галявини", rarity:"legendary", stat:"gold", value:0.08, maxLevel:50, image:"Крона першої галявини.png" }
+  ], enemies:[
+    { name:"Лісовий Вовк", emoji:"🐺", image:"Лісовий вовк.png", hp:30, atk:4, xp:12, gold:[1,3] },
+    { name:"Дика Кабаниця", emoji:"🐗", image:"Дика кабаниця.png", hp:45, atk:6, xp:18, gold:[2,4] }
+  ]},
+  { name:"Темний Ліс", emoji:"🌲", bg:"Темний ліс.png", minLvl:4, chapter:1, artifacts:[
+    { id:"shadow_bark", name:"Тіньова кора", rarity:"common", stat:"def", value:2, maxLevel:50, image:"Тіньова кора.png" },
+    { id:"witch_amulet", name:"Відьмин амулет", rarity:"uncommon", stat:"atk", value:3, maxLevel:50, image:"Відьмин амулет.png" },
+    { id:"mist_rune", name:"Руна туманного лісу", rarity:"rare", stat:"maxhp", value:35, maxLevel:50, image:"Руна туманного лісу.png" },
+    { id:"troll_stone", name:"Камінь троля", rarity:"epic", stat:"atk", value:6, maxLevel:50, image:"Камінь троля.png" },
+    { id:"night_eye", name:"Око нічної відьми", rarity:"legendary", stat:"gold", value:0.14, maxLevel:50, image:"Око нічної відьми.png" }
+  ], enemies:[
+    { name:"Тролль", emoji:"👹", image:"Троль.png", hp:90, atk:12, xp:35, gold:[5,10] },
+    { name:"Лісова Відьма", emoji:"🧙‍♀️", image:"Лісова відьма.png", hp:70, atk:16, xp:40, gold:[6,12] }
+  ]},
+  { name:"Болото", emoji:"🌫️", bg:"Болото.png", minLvl:8, chapter:1, artifacts:[
+    { id:"swamp_amber", name:"Болотний бурштин", rarity:"common", stat:"maxhp", value:20, maxLevel:50, image:"Болотний бурштин.png" },
+    { id:"bog_scale", name:"Луска трясовини", rarity:"uncommon", stat:"def", value:4, maxLevel:50, image:"Луска трясовини.png" },
+    { id:"giant_crown", name:"Гнила корона велета", rarity:"rare", stat:"atk", value:7, maxLevel:50, image:"Гнила корона велета.png" },
+    { id:"dragon_bone", name:"Драконяча кістка", rarity:"epic", stat:"maxhp", value:70, maxLevel:50, image:"Драконяча кістка.png" },
+    { id:"mire_heart", name:"Серце багна", rarity:"legendary", stat:"gold", value:0.22, maxLevel:50, image:"Серце багна.png" }
+  ], enemies:[
+    { name:"Болотяний Дракон", emoji:"🐉", image:"Болотяний дракон.png", hp:200, atk:22, xp:80, gold:[15,25] },
+    { name:"Гнилий Велет", emoji:"☠️", image:"Гнилий велет.png", hp:250, atk:18, xp:70, gold:[12,20] }
+  ]},
+  { name:"Гора Тіней", emoji:"⛰️", bg:"Гора тіней.png", minLvl:14, chapter:1, artifacts:[
+    { id:"black_shard", name:"Осколок чорної скелі", rarity:"common", stat:"def", value:6, maxLevel:50, image:"Осколок чорної скелі.png" },
+    { id:"shadow_ash", name:"Попіл тіні", rarity:"uncommon", stat:"atk", value:9, maxLevel:50, image:"Попіл тіні.png" },
+    { id:"golem_core", name:"Ядро голема", rarity:"rare", stat:"maxhp", value:95, maxLevel:50, image:"Ядро голема.png" },
+    { id:"dusk_crystal", name:"Кришталь сутінку", rarity:"epic", stat:"atk", value:16, maxLevel:50, image:"Кришталь сутінку.png" },
+    { id:"mountain_star", name:"Зірка гори тіней", rarity:"legendary", stat:"gold", value:0.35, maxLevel:50, image:"Зірка гори тіней.png" }
+  ], enemies:[
+    { name:"Кам'яний Голем", emoji:"🗿", image:"Кам'яний Голем.png", hp:500, atk:30, xp:150, gold:[30,50] },
+    { name:"Дракон Тіні", emoji:"🦇", image:"Дракон тіні.png", hp:420, atk:38, xp:180, gold:[40,60] }
+  ]},
+  // ---- Розділ 2: Тіньові землі (відкриваються після Еволюції) ----
+  // Артефакти/зброя/броня цього розділу будуть додані пізніше.
+  { name:"Тіньова Долина", emoji:"🌑", bg:"Тіньова долина.png", minLvl:15, chapter:2, requiresEvolution:true, artifacts:[
+    { id:"shadow_xp_scroll", name:"Сувій забутих знань", rarity:"uncommon", stat:"xppct", value:0.03, maxLevel:1, image:"Сувій забутих знань.png" },
+    { id:"shadow_atk_claw", name:"Кіготь мороку", rarity:"epic", stat:"atkpct", value:0.05, maxLevel:1, image:"Кіготь мороку.png" }
+  ], enemies:[
+    { name:"Тіньовий Гончак", emoji:"🐕‍🦺", image:"Тіньовий гончак.png", hp:600, atk:42, xp:210, gold:[45,65] },
+    { name:"Морок-Привид", emoji:"👻", image:"Морок-Привид.png", hp:520, atk:48, xp:230, gold:[50,70] }
+  ]},
+  { name:"Забуте Кладовище", emoji:"💀", bg:"Забуте кладовище.png", minLvl:19, chapter:2, requiresEvolution:true, artifacts:[
+    { id:"shadow_xp_crystal", name:"Кристал прозріння", rarity:"uncommon", stat:"xppct", value:0.03, maxLevel:1, image:"Кристал прозріння.png" },
+    { id:"shadow_hp_heart", name:"Серце пітьми", rarity:"rare", stat:"hppct", value:0.05, maxLevel:1, image:"Серце пітьми.png" }
+  ], enemies:[
+    { name:"Кістяний Лицар", emoji:"☠️", image:"Кістяний лицар.png", hp:800, atk:55, xp:270, gold:[60,85] },
+    { name:"Плакальниця Тіней", emoji:"🕯️", image:"Плакальниця тіней.png", hp:720, atk:60, xp:290, gold:[65,90] }
+  ]},
+  { name:"Пустка Мороку", emoji:"🌌", bg:"Пустка мороку.png", minLvl:23, chapter:2, requiresEvolution:true, artifacts:[
+    { id:"shadow_xp_sage", name:"Тінь мудреця", rarity:"uncommon", stat:"xppct", value:0.03, maxLevel:1, image:"Тінь мудреця.png" },
+    { id:"shadow_hp_armor", name:"Панцир забуття", rarity:"rare", stat:"hppct", value:0.05, maxLevel:1, image:"Панцир забуття.png" },
+    { id:"shadow_atk_blade", name:"Клинок забутих душ", rarity:"epic", stat:"atkpct", value:0.05, maxLevel:1, image:"Клинок забутих душ.png" }
+  ], enemies:[
+    { name:"Володар Пітьми", emoji:"🌑", image:"Володар пітьми.png", hp:1000, atk:68, xp:340, gold:[80,110] },
+    { name:"Тіньовий Левіафан", emoji:"🐍", image:"Тіньовий левіафан.png", hp:1150, atk:72, xp:360, gold:[85,115] }
+  ]},
+  { name:"Трон Тіньового Владики", emoji:"👑", bg:"Трон тіньового владики.png", minLvl:28, chapter:2, requiresEvolution:true, artifacts:[
+    { id:"shadow_hp_blood", name:"Кров тіньового вовка", rarity:"rare", stat:"hppct", value:0.05, maxLevel:1, image:"Кров тіньового вовка.png" },
+    { id:"shadow_atk_wrath", name:"Ярість тіньового владики", rarity:"epic", stat:"atkpct", value:0.05, maxLevel:1, image:"Ярість тіньового владики.png" },
+    { id:"shadow_mythic_crown", name:"Корона Тіньового Бога", rarity:"mythic", stats:[{stat:"atkpct",value:0.25},{stat:"hppct",value:0.25}], maxLevel:1, image:"Корона тіньового бога.png" }
+  ], enemies:[
+    { name:"Тіньовий Владика", emoji:"👑", image:"Тіньовий владика.png", hp:1600, atk:85, xp:450, gold:[120,160] },
+    { name:"Страж Порожнечі", emoji:"🕳️", image:"Страж порожнечі.png", hp:1450, atk:90, xp:470, gold:[125,165] }
+  ]}
+];
+
+const WEAPONS = [
+  { id:"w0", name:"Кулак", emoji:"", image:"Кулак.png", atk:0, def:0, cost:0, unlockLvl:1 },
+  { id:"w1", name:"Дерев'яний лук", emoji:"🏹", image:"Дерев лук.png", atk:5, def:0, cost:20, unlockLvl:1 },
+  { id:"w2", name:"Залізний меч", emoji:"⚔️", image:"Залізний меч.png", atk:12, def:2, cost:60, unlockLvl:3 },
+  { id:"w3", name:"Рунічний жезл", emoji:"🪄", image:"Рунічний жезл.png", atk:22, def:0, cost:150, unlockLvl:6 },
+  { id:"w4", name:"Драконячий клинок", emoji:"🗡️", image:"Драконячий клинок.png", atk:40, def:5, cost:400, unlockLvl:12 },
+  { id:"w5", name:"Клинок Тіньового Мороку", emoji:"🌑", image:"Клинок тіньового мороку.png", atk:65, def:8, cost:900, unlockLvl:16, requiresEvolution:true },
+  { id:"w6", name:"Спис Забутого Короля", emoji:"🔱", image:"Спис забутого короля.png", atk:90, def:12, cost:1600, unlockLvl:24, requiresEvolution:true }
+];
+const ARMORS = [
+  { id:"a0", name:"Без броні", emoji:"", image:"", atk:0, def:0, cost:0, unlockLvl:1 },
+  { id:"a1", name:"Шкіряна куртка", emoji:"🧥", image:"Шкіряна куртка.png", atk:0, def:4, cost:25, unlockLvl:1 },
+  { id:"a2", name:"Кольчуга", emoji:"🛡️", image:"Кольчуга.png", atk:0, def:10, cost:80, unlockLvl:4 },
+  { id:"a3", name:"Ельфійська броня", emoji:"✨", image:"Ельфійська броня.png", atk:3, def:18, cost:200, unlockLvl:8 },
+  { id:"a4", name:"Панцир Стража", emoji:"🔷", image:"Панцир стража.png", atk:5, def:30, cost:500, unlockLvl:14 },
+  { id:"a5", name:"Лати Тіньового Стража", emoji:"🖤", image:"Лати тіньового стража.png", atk:8, def:45, cost:950, unlockLvl:17, requiresEvolution:true },
+  { id:"a6", name:"Обладунок Владики Пітьми", emoji:"💀", image:"Обладунок владики пітьми.png", atk:12, def:65, cost:1700, unlockLvl:25, requiresEvolution:true }
+];
+const SKILLS = [
+  { id:"s0", name:"Удар", emoji:"💥", image:"Удар.png", dmgMult:2.0, heal:0, cdMax:4, unlockLvl:1, desc:"x2 атака" },
+  { id:"s1", name:"Зілля", emoji:"🧪", image:"Зілля.png", dmgMult:0, healPct:0.20, cdMax:8, unlockLvl:1, desc:"+20% HP" },
+  { id:"s2", name:"Шторм", emoji:"⚡", image:"Шторм.png", dmgMult:3.5, heal:0, cdMax:12, unlockLvl:5, desc:"x3.5 атака" },
+  { id:"s3", name:"Регенер.", emoji:"🌿", image:"Регенерація.png", dmgMult:0, heal:0, regenPct:0.05, regenTicks:5, cdMax:15, unlockLvl:9, desc:"+5%HP/с×5" },
+  { id:"s4", name:"Первозданний вогонь", emoji:"🔥", image:"Первозданний вогонь.png", dmgMult:6, heal:0, cdMax:20, unlockLvl:13, desc:"x6 атака" }
+];
+const UPGRADES = [
+  { id:"u0", name:"Сила тіла", stat:"maxhp", per:25, baseCost:5, desc:"+25 макс. HP" },
+  { id:"u1", name:"Гострий розум", stat:"atk", per:5, baseCost:5, desc:"+5 атаки" },
+  { id:"u2", name:"Шкіра дракона", stat:"def", per:4, baseCost:5, desc:"+4 захисту" }
+];
+
+const SAVE_KEY = "forest_guardian_save_v1";
+
+function saveGame() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ hero, zone, mode: battleMode }));
+  } catch (e) { console.warn("Save failed:", e); }
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (data.hero) Object.assign(hero, data.hero);
+    if (typeof data.zone === "number" && ZONES[data.zone]) zone = data.zone;
+    if (data.mode === "auto" || data.mode === "manual") battleMode = data.mode;
+    return true;
+  } catch (e) { console.warn("Save corrupted, starting fresh:", e); return false; }
+}
+
+let hero = { lvl:1, xp:0, xpNext:50, hp:50, maxhp:50, baseAtk:5, baseDef:2, gold:0,
+  weapon:"w0", armor:"a0", goldMult:1, upgLevels:{u0:0,u1:0,u2:0}, artifacts:{},
+  dragonTiniDefeated:false, evolved:false, difficulty:"easy" };
+let enemy = null;
+let zone = 0;
+let selectedChapter = 1; // яка глава показана у списку зон (не зберігається — визначається з поточної зони)
+let battleMode = "auto"; // "auto" | "manual"
+let skillCDs = { s0:0, s1:0, s2:0, s3:0, s4:0 };
+let regenTicks = 0;
+let tick = 0;
+let battleTick = 0;
+let awaitingCounter = false; // manual mode: blocks new player actions while enemy's reply resolves
+
+function allArtifacts() { return ZONES.flatMap(z => z.artifacts || []); }
+function rarityById(id) { return ARTIFACT_RARITIES.find(r => r.id === id) || ARTIFACT_RARITIES[0]; }
+function artifactStatEntries(a) { return a.stats || [{ stat: a.stat, value: a.value }]; }
+
+function artifactBonuses() {
+  const bonuses = { atk:0, def:0, maxhp:0, gold:0, xppct:0, hppct:0, atkpct:0 };
+  allArtifacts().forEach(a => {
+    const lvl = hero.artifacts[a.id] || 0;
+    if (!lvl) return;
+    artifactStatEntries(a).forEach(e => {
+      if (!(e.stat in bonuses)) bonuses[e.stat] = 0;
+      bonuses[e.stat] += e.value * lvl;
+    });
+  });
+  return bonuses;
+}
+
+function heroXpMult() { return 1 + (artifactBonuses().xppct || 0); }
+function evolutionMult() { return hero.evolved ? 1.05 : 1; }
+function heroMaxHp() { const b = artifactBonuses(); return Math.round((hero.maxhp + b.maxhp) * (1 + (b.hppct || 0)) * evolutionMult()); }
+function heroGoldMult() { return hero.goldMult + artifactBonuses().gold; }
+function heroAtk() {
+  const b = artifactBonuses();
+  const flat = hero.baseAtk + b.atk + (WEAPONS.find(w=>w.id===hero.weapon)||WEAPONS[0]).atk + (ARMORS.find(a=>a.id===hero.armor)||ARMORS[0]).atk;
+  return Math.round(flat * (1 + (b.atkpct || 0)) * evolutionMult());
+}
+function heroDef() { return Math.round((hero.baseDef + artifactBonuses().def + (WEAPONS.find(w=>w.id===hero.weapon)||WEAPONS[0]).def + (ARMORS.find(a=>a.id===hero.armor)||ARMORS[0]).def) * evolutionMult()); }
+
+function preloadImages(onProgress) {
+  const sources = [...new Set([HERO_IMAGE, HERO_IMAGE_EVOLVED, ...SKILLS.map(s => s.image), ...WEAPONS.map(w => w.image), ...ZONES.flatMap(z => [z.bg, ...z.enemies.map(e => e.image), ...(z.artifacts||[]).map(a => a.image)])])].filter(Boolean);
+  const total = sources.length || 1;
+  let loaded = 0;
+  return Promise.all(sources.map(src => new Promise(resolve => {
+    const img = new Image();
+    img.onload = img.onerror = () => { loaded++; onProgress(loaded / total); resolve(); };
+    img.src = src;
+  })));
+}
+
+const LOADING_TIPS = [
+  "Тримай баланс атаки і захисту — броня рятує життя.",
+  "Легендарні артефакти дають найбільший приріст золота.",
+  "Прокачуй характеристики між боями для швидшого прогресу.",
+  "Навички мають перезарядку — плануй їх заздалегідь.",
+  "Регенерація рятує у важких битвах з драконами.",
+  "Нові зони відкриваються з ростом рівня Стража."
+];
+
+function runLoadingScreen() {
+  const screen = document.getElementById("loading-screen");
+  const fill = document.getElementById("loading-bar-fill");
+  const pctEl = document.getElementById("loading-pct");
+  const tipEl = document.getElementById("loading-tip-text");
+  const statusEl = document.getElementById("loading-status");
+
+  let tipIdx = 0;
+  tipEl.textContent = LOADING_TIPS[0];
+  const tipInterval = setInterval(() => {
+    tipIdx = (tipIdx + 1) % LOADING_TIPS.length;
+    tipEl.textContent = LOADING_TIPS[tipIdx];
+  }, 2200);
+
+  const setPct = (p) => {
+    const pct = Math.round(Math.min(1, p) * 100);
+    fill.style.width = pct + "%";
+    pctEl.textContent = pct + "%";
+    statusEl.textContent = pct < 100 ? "Входиш у ліс..." : "Ліс чекає на тебе";
+  };
+
+  const start = performance.now();
+  const MIN_MS = 2000; // avoid an instant flash when assets are cached
+
+  preloadImages(setPct).then(() => {
+    const elapsed = performance.now() - start;
+    setTimeout(() => {
+      setPct(1);
+      clearInterval(tipInterval);
+      screen.classList.add("hide");
+      setTimeout(() => { screen.style.display = "none"; }, 650);
+    }, Math.max(0, MIN_MS - elapsed));
+  });
+}
+
+function updateZoneBackground() {
+  const game = document.getElementById("g");
+  const z = ZONES[zone];
+  if (game && z && z.bg) game.style.setProperty("--zone-bg", `url("${z.bg}")`);
+}
+
+function updateEnemySprite() {
+  const sprite = document.getElementById("enemy-sprite");
+  if (!sprite || !enemy) return;
+  const image = enemy.image || "";
+  if (sprite.dataset.enemyName === enemy.name && sprite.dataset.enemyImage === image) return;
+  sprite.dataset.enemyName = enemy.name;
+  sprite.dataset.enemyImage = image;
+  sprite.innerHTML = "";
+  sprite.classList.toggle("fallback", !image);
+
+  if (!image) {
+    sprite.textContent = enemy.emoji;
+    return;
+  }
+
+  const img = document.createElement("img");
+  img.src = image;
+  img.alt = enemy.name;
+  img.onerror = () => {
+    sprite.innerHTML = "";
+    sprite.classList.add("fallback");
+    sprite.textContent = enemy.emoji;
+  };
+  sprite.appendChild(img);
+}
+
+function log(msg, cls) {
+  const el = document.getElementById("log");
+  const line = document.createElement("div");
+  line.className = "log-line" + (cls ? " "+cls : "");
+  line.textContent = msg;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+  while (el.children.length > 80) el.removeChild(el.firstChild);
+}
+
+function spawnEnemy() {
+  updateZoneBackground();
+  awaitingCounter = false;
+  const z = ZONES[zone];
+  const tmpl = z.enemies[Math.floor(Math.random()*z.enemies.length)];
+  const lvlScale = 1 + (hero.lvl - 1) * 0.08;
+  const hpMult = currentDifficulty().hpMult;
+  const scaledHp = Math.round(tmpl.hp * lvlScale * hpMult);
+  enemy = { ...tmpl, maxHp: scaledHp, curHp: scaledHp, baseAtk: tmpl.atk };
+  updateEnemy();
+  const attackBtn = document.getElementById("attack-btn");
+  if (attackBtn) attackBtn.disabled = false;
+}
+
+function updateHero() {
+  const maxHp = heroMaxHp();
+  hero.hp = Math.min(hero.hp, maxHp);
+  const pct = Math.max(0, hero.hp / maxHp * 100);
+  const xpPct = hero.xp / hero.xpNext * 100;
+  document.getElementById("hero-hp-bar").style.width = pct + "%";
+  document.getElementById("hero-hp-txt").textContent = Math.max(0,hero.hp) + " / " + maxHp;
+  document.getElementById("hero-xp-bar").style.width = xpPct + "%";
+  document.getElementById("hero-xp-txt").textContent = hero.xp + " / " + hero.xpNext;
+  document.getElementById("hero-lvl").textContent = hero.lvl;
+  document.getElementById("hero-atk").textContent = heroAtk();
+  document.getElementById("hero-def").textContent = heroDef();
+  document.getElementById("hero-gold").textContent = hero.gold;
+  syncUpgradeButtons();
+
+  document.getElementById("mini-lvl").textContent = hero.lvl;
+  document.getElementById("mini-hp-fill").style.width = pct + "%";
+  document.getElementById("mini-hp-txt").textContent = Math.max(0,hero.hp) + "/" + maxHp;
+  document.getElementById("mini-xp-fill").style.width = xpPct + "%";
+  document.getElementById("mini-xp-txt").textContent = hero.xp + "/" + hero.xpNext;
+}
+
+function updateEnemy() {
+  if (!enemy) return;
+  const pct = Math.max(0, enemy.curHp / enemy.maxHp * 100);
+  document.getElementById("enemy-hp-bar").style.width = pct + "%";
+  document.getElementById("enemy-hp-txt").textContent = Math.max(0,enemy.curHp) + " / " + enemy.maxHp;
+  document.getElementById("enemy-name").textContent = enemy.name;
+  updateEnemySprite();
+  document.getElementById("enemy-lvl-badge").textContent = "ур." + hero.lvl;
+}
+
+function gainXp(amount) {
+  hero.xp += Math.round(amount * currentDifficulty().xpMult * heroXpMult());
+  while (hero.xp >= hero.xpNext) {
+    hero.xp -= hero.xpNext;
+    hero.lvl++;
+    hero.xpNext = Math.round(50 * Math.pow(1.35, hero.lvl - 1));
+    hero.maxhp += 15;
+    hero.hp = Math.min(hero.hp + 30, heroMaxHp());
+    hero.baseAtk += 1;
+    log("Рівень " + hero.lvl + "! Ти став сильнішим!", "lvl");
+    SFX.levelup();
+    vibrate([20, 40, 20, 40, 60]);
+    DIFFICULTIES.forEach(d => { if (!d.requiresEvolution && d.unlockLvl === hero.lvl) log("Складність відкрита: " + d.name + "! 🔓", "lvl"); });
+    renderZones(); renderSkills(); renderItems(); renderArtifacts(); renderUpgrades(); renderDifficulty();
+  }
+}
+
+function formatStatValue(stat, value) {
+  if (stat === "maxhp") return "+" + Math.round(value) + " HP";
+  if (stat === "atk") return "+" + Math.round(value) + " атака";
+  if (stat === "def") return "+" + Math.round(value) + " захист";
+  if (stat === "gold") return "+" + Math.round(value * 100) + "% золота";
+  if (stat === "xppct") return "+" + Math.round(value * 100) + "% досвіду";
+  if (stat === "hppct") return "+" + Math.round(value * 100) + "% HP";
+  if (stat === "atkpct") return "+" + Math.round(value * 100) + "% атаки";
+  return "+" + value;
+}
+
+function formatArtifactStat(artifact, lvl) {
+  return artifactStatEntries(artifact).map(e => formatStatValue(e.stat, e.value * lvl)).join(", ");
+}
+
+function rollArtifactRarity() {
+  const mult = currentDifficulty().artifactMult || 1;
+  const roll = Math.random() * 100;
+  let cursor = 0;
+  for (const rarity of ARTIFACT_RARITIES) {
+    cursor += rarity.chance * mult;
+    if (roll < cursor) return rarity;
+  }
+  return null;
+}
+
+function rollArtifactDrop() {
+  const rarity = rollArtifactRarity();
+  if (!rarity) return null;
+
+  const pool = (ZONES[zone].artifacts || []).filter(a => a.rarity === rarity.id && !(a.maxLevel && (hero.artifacts[a.id]||0) >= a.maxLevel));
+  if (!pool.length) return null;
+
+  const artifact = pool[Math.floor(Math.random() * pool.length)];
+  const oldMaxHp = heroMaxHp();
+  hero.artifacts[artifact.id] = (hero.artifacts[artifact.id] || 0) + 1;
+
+  const hpGain = heroMaxHp() - oldMaxHp;
+  if (hpGain > 0) hero.hp += hpGain;
+
+  const lvl = hero.artifacts[artifact.id];
+  const lvlText = lvl > 1 ? " ур." + lvl : "";
+  log("Артефакт: " + rarity.name + " — " + artifact.name + lvlText + " (" + formatArtifactStat(artifact, lvl) + ")", "artifact-" + rarity.id);
+  renderArtifacts();
+  updateHero();
+  return artifact;
+}
+
+function completeEnemyVictory() {
+  if (!enemy) return;
+  const defeated = enemy;
+  const goldGain = Math.round((defeated.gold[0] + Math.random() * (defeated.gold[1]-defeated.gold[0])) * heroGoldMult() * currentDifficulty().xpMult);
+  hero.gold += goldGain;
+  const xpGain = Math.round(defeated.xp * currentDifficulty().xpMult * heroXpMult());
+  log("Перемога! +" + xpGain + " XP, +" + goldGain + " золота", "loot");
+  SFX.loot();
+  gainXp(defeated.xp);
+  rollArtifactDrop();
+  if (defeated.name === "Дракон Тіні" && !hero.dragonTiniDefeated) {
+    hero.dragonTiniDefeated = true;
+    log("Дракон Тіні переможений! Еволюція відкрита у вкладці «Герой».", "lvl");
+    renderEvolution();
+  }
+  updateHero();
+  setTimeout(spawnEnemy, 600);
+  enemy = null;
+  saveGame();
+}
+
+function dealDamage(dmg) {
+  // Урон ворогу = повна атака героя (лвл + артефакти + спорядження), без віднімання власного захисту
+  const reduced = Math.max(1, Math.round(dmg));
+  enemy.curHp -= reduced;
+  return reduced;
+}
+
+function heroTakeDamage(dmg) {
+  // Пропорційне зменшення шкоди: захист ніколи не занулює урон повністю,
+  // але й не впирається різко в жорсткий мінімум 1, як було раніше.
+  const mitigation = Math.min(0.5, heroDef() / (heroDef() + 80)); // максимум 50% зменшення
+  const reduced = Math.max(1, Math.round(dmg * (1 - mitigation)));
+  hero.hp -= reduced;
+  return reduced;
+}
+
+function enemyCurrentAtk() {
+  if (!enemy) return 0;
+  const lvlScale = 1 + (hero.lvl - 1) * 0.08;
+  return Math.round(enemy.baseAtk * lvlScale * currentDifficulty().atkMult);
+}
+
+function enemyCounterAttack() {
+  if (!enemy) return;
+  const dmg = heroTakeDamage(enemyCurrentAtk());
+  log(enemy.name + " вдарив тебе на " + dmg, "");
+  spawnFloatText(document.getElementById("mini-avatar") || document.querySelector(".mini-avatar"), "-" + dmg, "taken");
+  SFX.hurt();
+  vibrate(15);
+  if (hero.hp <= 0) {
+    hero.hp = Math.round(heroMaxHp() * 0.3);
+    log("Ти впав... але прокинувся з 30% HP", "heal");
+    SFX.death();
+    vibrate([40, 60, 40]);
+  }
+  updateHero();
+}
+
+// ---------- Візуальний/звуковий фідбек ----------
+function spawnFloatText(targetEl, text, cls) {
+  if (!targetEl || targetEl.offsetParent === null) return; // елемент не видно (інша вкладка)
+  const layer = document.getElementById("dmg-float-layer");
+  const game = document.getElementById("g");
+  if (!layer || !game) return;
+  const tRect = targetEl.getBoundingClientRect();
+  const gRect = game.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "dmg-float " + cls;
+  el.style.left = (tRect.left - gRect.left + tRect.width / 2 + (Math.random() * 24 - 12)) + "px";
+  el.style.top = (tRect.top - gRect.top + tRect.height * 0.32) + "px";
+  el.textContent = text;
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 850);
+}
+
+let soundMuted = localStorage.getItem("forest_guardian_muted") === "1";
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playTone(freq, duration, type, vol) {
+  if (soundMuted) return;
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === "suspended") ctx.resume();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol || 0.1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch (e) { /* WebAudio недоступний — просто без звуку */ }
+}
+const SFX = {
+  hit: () => playTone(180, 0.1, "square", 0.09),
+  crit: () => { playTone(260, 0.09, "square", 0.11); setTimeout(() => playTone(360, 0.11, "square", 0.09), 55); },
+  heal: () => { playTone(520, 0.1, "sine", 0.09); setTimeout(() => playTone(740, 0.14, "sine", 0.09), 80); },
+  hurt: () => playTone(110, 0.14, "sawtooth", 0.08),
+  levelup: () => { [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playTone(f, 0.16, "triangle", 0.11), i * 90)); },
+  loot: () => playTone(920, 0.06, "square", 0.05),
+  death: () => playTone(90, 0.35, "sawtooth", 0.09),
+  click: () => playTone(700, 0.05, "square", 0.05)
+};
+function vibrate(pattern) {
+  if (soundMuted) return;
+  if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} }
+}
+
+function battleStep() {
+  if (!enemy) return;
+  battleTick++;
+  if (battleMode === "auto" && battleTick % 3 === 0) {
+    const dmg = dealDamage(heroAtk());
+    log("Ти завдав " + dmg + " шкоди " + enemy.name, "dmg");
+    spawnFloatText(document.getElementById("enemy-sprite"), "-" + dmg, "dmg");
+    SFX.hit();
+    updateEnemy();
+    if (enemy.curHp <= 0) {
+      completeEnemyVictory();
+      return;
+    }
+  }
+  if (battleMode === "auto" && battleTick % 4 === 0 && enemy) {
+    enemyCounterAttack();
+  }
+  Object.keys(skillCDs).forEach(k => { if (skillCDs[k] > 0) skillCDs[k]--; });
+  if (regenTicks > 0) {
+    const regenSkill = SKILLS.find(s => s.id === "s3");
+    const regenAmount = Math.round(heroMaxHp() * (regenSkill ? regenSkill.regenPct : 0.05));
+    hero.hp = Math.min(heroMaxHp(), hero.hp + regenAmount);
+    regenTicks--;
+    updateHero();
+  }
+  renderSkills();
+}
+
+function useSkill(id) {
+  const sk = SKILLS.find(s => s.id === id);
+  if (!sk || skillCDs[id] > 0 || hero.lvl < sk.unlockLvl) return;
+  if (battleMode === "manual" && awaitingCounter) return;
+  let dealtDamage = false;
+  if (sk.dmgMult > 0 && enemy) {
+    dealtDamage = true;
+    const raw = Math.round(heroAtk() * sk.dmgMult);
+    const dmg = dealDamage(raw);
+    log(sk.name + ": " + dmg + " шкоди!", "dmg");
+    spawnFloatText(document.getElementById("enemy-sprite"), "-" + dmg, "crit");
+    SFX.crit();
+    vibrate([10, 30, 10]);
+    updateEnemy();
+    if (enemy.curHp <= 0) {
+      completeEnemyVictory();
+      dealtDamage = false; // enemy defeated, no counterattack
+    }
+  }
+  if (sk.healPct > 0) {
+    const healAmount = Math.round(heroMaxHp() * sk.healPct);
+    hero.hp = Math.min(heroMaxHp(), hero.hp + healAmount);
+    log("Зілля: +" + healAmount + " HP (" + Math.round(sk.healPct*100) + "% від макс.)", "heal");
+    spawnFloatText(document.getElementById("mini-avatar") || document.querySelector(".mini-avatar"), "+" + healAmount, "heal");
+    SFX.heal();
+    updateHero();
+  }
+  if (id === "s3") {
+    regenTicks = sk.regenTicks || 5;
+    log("Регенерація активована: +" + Math.round((sk.regenPct||0.05)*100) + "% HP × " + regenTicks, "heal");
+    spawnFloatText(document.getElementById("mini-avatar") || document.querySelector(".mini-avatar"), "regen", "heal");
+    SFX.heal();
+  }
+  skillCDs[id] = sk.cdMax;
+  renderSkills();
+  if (battleMode === "manual" && dealtDamage) {
+    awaitingCounter = true;
+    document.getElementById("attack-btn").disabled = true;
+    setTimeout(() => { enemyCounterAttack(); awaitingCounter = false; document.getElementById("attack-btn").disabled = false; }, 400);
+  }
+  saveGame();
+}
+
+function manualAttack() {
+  if (battleMode !== "manual" || !enemy || awaitingCounter) return;
+  const dmg = dealDamage(heroAtk());
+  log("Ти атакував: " + dmg + " шкоди " + enemy.name, "dmg");
+  spawnFloatText(document.getElementById("enemy-sprite"), "-" + dmg, "dmg");
+  SFX.hit();
+  updateEnemy();
+  if (enemy.curHp <= 0) {
+    completeEnemyVictory();
+    return;
+  }
+  awaitingCounter = true;
+  document.getElementById("attack-btn").disabled = true;
+  setTimeout(() => { enemyCounterAttack(); awaitingCounter = false; document.getElementById("attack-btn").disabled = false; }, 400);
+}
+
+function renderBattleMode() {
+  document.getElementById("mode-btn-auto").classList.toggle("active", battleMode === "auto");
+  document.getElementById("mode-btn-manual").classList.toggle("active", battleMode === "manual");
+  document.getElementById("attack-btn").classList.toggle("hidden", battleMode !== "manual");
+}
+
+function setBattleMode(mode) {
+  if (battleMode === mode) return;
+  battleMode = mode;
+  awaitingCounter = false;
+  document.getElementById("attack-btn").disabled = false;
+  log(mode === "manual" ? "Режим бою: вручну. Тепер натискай «Атакувати»!" : "Режим бою: авто.", "");
+  SFX.click();
+  renderBattleMode();
+  saveGame();
+}
+
+document.getElementById("mode-btn-auto").onclick = () => setBattleMode("auto");
+document.getElementById("mode-btn-manual").onclick = () => setBattleMode("manual");
+document.getElementById("attack-btn").onclick = manualAttack;
+
+function renderDifficulty() {
+  const el = document.getElementById("difficulty-toggle");
+  if (!el) return;
+  el.innerHTML = "";
+  DIFFICULTIES.forEach(d => {
+    const btn = document.createElement("button");
+    const unlocked = isDifficultyUnlocked(d);
+    btn.className = "difficulty-btn " + d.id + (hero.difficulty === d.id ? " active" : "") + (!unlocked ? " locked" : "");
+    const reqText = difficultyRequirementText(d);
+    const artifactBonusPct = Math.round(((d.artifactMult || 1) - 1) * 100);
+    const statsLine = unlocked
+      ? "<span class='diff-mult'>XP/Золото×" + d.xpMult + " · АТК ворогів×" + d.atkMult + (artifactBonusPct > 0 ? " · Артефакти+" + artifactBonusPct + "%" : "") + "</span>"
+      : "<span class='diff-req'>🔒 " + reqText + "</span>";
+    btn.innerHTML = d.name + statsLine;
+    btn.title = unlocked ? "" : reqText;
+    btn.onclick = () => {
+      if (!unlocked) { log("Складність «" + d.name + "» ще закрита: " + reqText, ""); SFX.click(); return; }
+      setDifficulty(d.id);
+    };
+    el.appendChild(btn);
+  });
+}
+
+function setDifficulty(id) {
+  if (hero.difficulty === id) return;
+  const d = DIFFICULTIES.find(x => x.id === id);
+  if (!d || !isDifficultyUnlocked(d)) return;
+  hero.difficulty = id;
+  log("Складність: " + d.name + " (XP×" + d.xpMult + ", атака ворогів×" + d.atkMult + ")", "lvl");
+  SFX.click();
+  renderDifficulty();
+  if (enemy) spawnEnemy(); // перерахувати HP поточного ворога під нову складність
+  saveGame();
+}
+
+function renderChapterTabs() {
+  const bar = document.getElementById("chapter-tabbar");
+  const label = document.getElementById("chapter-label");
+  if (!bar || !label) return;
+  bar.innerHTML = "";
+  CHAPTERS.forEach(ch => {
+    const btn = document.createElement("button");
+    const locked = ch.id === 2 && !hero.evolved;
+    btn.className = "chapter-tab-btn" + (ch.id === selectedChapter ? " active" : "") + (locked ? " locked" : "");
+    btn.textContent = "Глава " + ch.id + (locked ? " 🔒" : "");
+    btn.title = locked ? "Потрібна Еволюція" : ch.name;
+    btn.onclick = () => { selectedChapter = ch.id; SFX.click(); renderChapterTabs(); renderZones(); };
+    bar.appendChild(btn);
+  });
+  const current = CHAPTERS.find(c => c.id === selectedChapter);
+  label.textContent = current ? "Глава " + current.id + ": " + current.name : "";
+}
+
+function renderZones() {
+  const el = document.getElementById("zone-btns");
+  el.innerHTML = "";
+  ZONES.forEach((z, i) => {
+    if ((z.chapter || 1) !== selectedChapter) return;
+    const btn = document.createElement("button");
+    const needsEvolution = z.requiresEvolution && !hero.evolved;
+    const lvlLocked = hero.lvl < z.minLvl;
+    const locked = lvlLocked || needsEvolution;
+    const active = i === zone;
+    const requirement = needsEvolution ? "Потрібна Еволюція"
+      : lvlLocked ? "Досягни рівня " + z.minLvl + " (" + hero.lvl + "/" + z.minLvl + ")"
+      : active ? "Поточна зона" : "Відкрито";
+    btn.className = "zone-btn" + (active ? " active" : "") + (locked ? " locked" : "");
+    if (z.bg) btn.style.backgroundImage = "url('" + z.bg + "')";
+    btn.innerHTML = "<span class='zone-name'>" + z.name + "</span><span class='zone-req'>" + requirement + "</span>";
+    btn.title = requirement;
+    btn.onclick = () => { if (!locked) { zone = i; enemy = null; spawnEnemy(); renderZones(); log("Переходиш до зони: " + z.name, ""); SFX.click(); saveGame(); } };
+    el.appendChild(btn);
+  });
+}
+
+function renderSkills() {
+  const el = document.getElementById("skill-grid");
+  el.innerHTML = "";
+  SKILLS.forEach(sk => {
+    const btn = document.createElement("button");
+    const cd = skillCDs[sk.id];
+    const locked = hero.lvl < sk.unlockLvl;
+    btn.className = "skill-btn" + (cd > 0 ? " active" : "");
+    btn.disabled = locked || cd > 0;
+    const iconHtml = "<img class='skill-icon' src='" + sk.image + "' alt='' onerror=\"this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'" + sk.emoji + "'}))\">";
+    btn.innerHTML = iconHtml + "<span class='cd'>" + (locked ? "ур."+sk.unlockLvl : cd > 0 ? "КД:"+cd : sk.desc) + "</span>";
+    btn.onclick = () => useSkill(sk.id);
+    el.appendChild(btn);
+  });
+}
+
+function renderItems() {
+  function renderGrid(items, equippedId, gridId, statKey) {
+    const el = document.getElementById(gridId);
+    el.innerHTML = "";
+    items.forEach(item => {
+      const btn = document.createElement("button");
+      const isEquipped = equippedId === item.id;
+      const needsEvolution = item.requiresEvolution && !hero.evolved;
+      const lvlLocked = hero.lvl < item.unlockLvl && item.cost > 0;
+      const locked = lvlLocked || needsEvolution;
+      btn.className = "item-btn" + (isEquipped ? " equipped" : "") + (locked ? " locked" : "");
+      let statText = item.atk > 0 ? "+"+item.atk+" атк" : "";
+      if (item.def > 0) statText += (statText?" ":"")+"+"+item.def+" захист";
+      if (!statText) statText = "базова";
+      const priceText = isEquipped ? "Одягнено" : needsEvolution ? "🔒 Еволюція" : lvlLocked ? "🔒 рівень " + item.unlockLvl : item.cost > 0 ? item.cost+"🪙" : "Початк.";
+      const iconHtml = item.image
+        ? "<img class='item-icon' src='" + item.image + "' alt='' onerror=\"this.replaceWith(document.createTextNode('" + (item.emoji ? item.emoji + " " : "") + "'))\">"
+        : (item.emoji ? item.emoji + " " : "");
+      btn.innerHTML = iconHtml + item.name + "<span class='item-stat'>" + priceText + (statText ? " · "+statText : "") + "</span>";
+      if (locked) btn.title = needsEvolution ? "Потрібна Еволюція" : "Потрібен рівень " + item.unlockLvl + " (зараз " + hero.lvl + ")";
+      btn.onclick = () => {
+        if (locked) { log(needsEvolution ? "Потрібна Еволюція для «" + item.name + "»" : "Потрібен рівень " + item.unlockLvl + " для «" + item.name + "» (зараз " + hero.lvl + ")", ""); return; }
+        if (item.cost === 0 || hero["owns_"+item.id]) {
+          hero[statKey] = item.id;
+          log("Одягнув: " + item.name, "loot");
+          updateHero(); renderItems(); saveGame();
+        } else if (hero.gold >= item.cost) {
+          hero.gold -= item.cost;
+          hero["owns_"+item.id] = true;
+          hero[statKey] = item.id;
+          log("Куплено і одягнуто: " + item.name, "loot");
+          updateHero(); renderItems(); saveGame();
+        } else {
+          log("Не вистачає золота: " + item.name, "");
+        }
+      };
+      el.appendChild(btn);
+    });
+  }
+  renderGrid(WEAPONS, hero.weapon, "weapon-grid", "weapon");
+  renderGrid(ARMORS, hero.armor, "armor-grid", "armor");
+}
+
+function renderArtifacts() {
+  const summary = document.getElementById("artifact-summary");
+  const list = document.getElementById("artifact-list");
+  if (!summary || !list) return;
+
+  const bonuses = artifactBonuses();
+  const chips = [];
+  if (bonuses.maxhp) chips.push("+" + Math.round(bonuses.maxhp) + " HP");
+  if (bonuses.atk) chips.push("+" + Math.round(bonuses.atk) + " атака");
+  if (bonuses.def) chips.push("+" + Math.round(bonuses.def) + " захист");
+  if (bonuses.gold) chips.push("+" + Math.round(bonuses.gold * 100) + "% золота");
+  if (bonuses.xppct) chips.push("+" + Math.round(bonuses.xppct * 100) + "% досвіду");
+  if (bonuses.hppct) chips.push("+" + Math.round(bonuses.hppct * 100) + "% HP");
+  if (bonuses.atkpct) chips.push("+" + Math.round(bonuses.atkpct * 100) + "% атаки");
+  summary.innerHTML = chips.map(text => "<span class='artifact-chip'>" + text + "</span>").join("");
+
+  const owned = allArtifacts()
+    .filter(a => hero.artifacts[a.id])
+    .sort((a, b) => ARTIFACT_RARITIES.findIndex(r => r.id === b.rarity) - ARTIFACT_RARITIES.findIndex(r => r.id === a.rarity));
+
+  if (!owned.length) {
+    list.innerHTML = "<div class='artifact-empty'>Поки порожньо</div>";
+    return;
+  }
+
+  list.innerHTML = owned.map(a => {
+    const lvl = hero.artifacts[a.id];
+    const icon = a.image ? "<img class='artifact-icon-lg' src='" + a.image + "' alt='' onerror=\"this.style.display='none'\">" : "";
+    const lvlLabel = a.maxLevel === 1 ? "★ унік." : "ур." + lvl;
+    return "<button type='button' class='artifact-card " + a.rarity + "' data-artifact-id='" + a.id + "'>"
+      + icon
+      + "<span class='artifact-lvl'>" + lvlLabel + "</span>"
+      + "<span class='artifact-bonus'>" + formatArtifactStat(a, lvl) + "</span>"
+      + "</button>";
+  }).join("");
+
+  list.querySelectorAll(".artifact-card").forEach(card => {
+    card.onclick = () => showArtifactModal(card.dataset.artifactId);
+  });
+}
+
+function formatArtifactPerLevel(artifact) {
+  const parts = artifactStatEntries(artifact).map(e => formatStatValue(e.stat, e.value));
+  if (artifact.maxLevel === 1) {
+    return "Дає " + parts.join(" і ") + ". Унікальний бонус — рівень артефакта не підвищується.";
+  }
+  return "Дає " + parts.join(" і ") + " за кожен рівень артефакта.";
+}
+
+function showArtifactModal(id) {
+  const artifact = allArtifacts().find(a => a.id === id);
+  if (!artifact) return;
+  const lvl = hero.artifacts[id] || 0;
+  const rarity = rarityById(artifact.rarity);
+  const modal = document.getElementById("artifact-modal");
+  modal.className = "artifact-modal " + artifact.rarity;
+  document.getElementById("artifact-modal-img").src = artifact.image || "";
+  document.getElementById("artifact-modal-name").textContent = artifact.name;
+  document.getElementById("artifact-modal-rarity").textContent = rarity.name + (artifact.maxLevel === 1 ? " · ★ унікальний" : " · ур." + lvl);
+  document.getElementById("artifact-modal-desc").textContent = formatArtifactPerLevel(artifact) + " Поточний бонус: " + formatArtifactStat(artifact, lvl) + ".";
+  document.getElementById("artifact-modal-overlay").classList.remove("hidden");
+}
+
+function hideArtifactModal() {
+  document.getElementById("artifact-modal-overlay").classList.add("hidden");
+}
+document.getElementById("artifact-modal-close").onclick = hideArtifactModal;
+document.getElementById("artifact-modal-overlay").onclick = (e) => { if (e.target.id === "artifact-modal-overlay") hideArtifactModal(); };
+
+function updateHeroPortrait() {
+  const src = heroImage();
+  document.querySelectorAll("#mini-avatar img, .hero-portrait img").forEach(img => { img.src = src; });
+  const nameEl = document.getElementById("character-name");
+  if (nameEl) nameEl.textContent = hero.evolved ? "Страж тіней" : "Страж Лісу";
+}
+
+function renderEvolution() {
+  const panel = document.getElementById("evolution-panel");
+  if (!panel) return;
+
+  if (hero.evolved) {
+    panel.innerHTML = "<div class='panel-title'>Еволюція</div>"
+      + "<div style='text-align:center;padding:8px 0'>"
+      + "<div style='font-size:13px;font-weight:800;color:var(--text-primary);margin-bottom:6px'>Страж тіней</div>"
+      + "<div style='font-size:12px;color:var(--text-secondary);line-height:1.5'>Ти прийняв силу тіні. Тіньові землі другого розділу тепер відкриті в блоці «Зона».</div>"
+      + "</div>";
+    return;
+  }
+
+  if (!hero.dragonTiniDefeated) {
+    panel.innerHTML = "<div class='panel-title'>Еволюція</div>"
+      + "<div style='text-align:center;padding:10px 0'>"
+      + "<div style='font-size:24px;margin-bottom:8px'>🔒</div>"
+      + "<div style='font-size:12px;color:var(--text-secondary);line-height:1.5'>Перемога над <b style='color:var(--text-primary)'>Драконом Тіні</b> у зоні «Гора Тіней» відкриє шлях Еволюції.</div>"
+      + "</div>";
+    return;
+  }
+
+  panel.innerHTML = "<div class='panel-title'>Еволюція</div>"
+    + "<div style='text-align:center;padding:8px 0'>"
+    + "<div style='font-size:13px;font-weight:800;color:var(--text-primary);margin-bottom:6px'>Страж тіней чекає</div>"
+    + "<div style='font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px'>Дракон Тіні переможений. Прийми його силу: +5% макс. HP, +5% атаки, +5% захисту назавжди. Відкриються нові тіньові землі з новими ворогами.</div>"
+    + "<button class='upgrade-btn' id='evolve-btn' style='margin-top:0'>🌑 Стати Стражем тіней</button>"
+    + "</div>";
+  const btn = document.getElementById("evolve-btn");
+  if (btn) btn.onclick = evolveHero;
+}
+
+function evolveHero() {
+  if (hero.evolved || !hero.dragonTiniDefeated) return;
+  const oldMaxHp = heroMaxHp();
+  hero.evolved = true;
+  const hpGain = heroMaxHp() - oldMaxHp;
+  if (hpGain > 0) hero.hp += hpGain;
+  updateHeroPortrait();
+  log("Страж Лісу прийняв силу тіні і став Стражем Тіней!", "lvl");
+  SFX.levelup();
+  vibrate([30, 50, 30, 50, 80]);
+  DIFFICULTIES.forEach(d => { if (d.requiresEvolution && hero.lvl >= (d.unlockLvl || 1)) log("Складність відкрита: " + d.name + "! 🔓", "lvl"); });
+  renderEvolution();
+  renderChapterTabs();
+  renderZones();
+  renderItems();
+  renderDifficulty();
+  updateHero();
+  saveGame();
+}
+
+function syncUpgradeButtons() {
+  document.querySelectorAll("#upgrade-list .upgrade-btn").forEach(btn => {
+    const cost = Number(btn.dataset.cost);
+    if (!Number.isNaN(cost)) btn.disabled = hero.gold < cost;
+  });
+}
+
+function renderUpgrades() {
+  const el = document.getElementById("upgrade-list");
+  el.innerHTML = "";
+  UPGRADES.forEach(u => {
+    const div = document.createElement("div");
+    div.style.marginBottom = "10px";
+    div.dataset.upgradeId = u.id;
+
+    const info = document.createElement("div");
+    info.className = "stat-row";
+    info.style.cssText = "border:none;padding:2px 0";
+
+    const btn = document.createElement("button");
+    btn.className = "upgrade-btn";
+
+    function refreshRow() {
+      const lvl = hero.upgLevels[u.id] || 0;
+      const cost = Math.round(u.baseCost * Math.pow(1.15, lvl));
+      info.innerHTML = "<span style='font-size:13px'>" + u.name + " <span style='color:var(--text-muted);font-size:11px'>ур." + lvl + "</span></span><span style='font-size:11px;color:var(--text-muted)'>" + u.desc + "</span>";
+      btn.dataset.cost = cost;
+      btn.textContent = "Покращити — " + cost + " золота";
+      btn.disabled = hero.gold < cost;
+    }
+
+    function purchaseOnce() {
+      const lvl = hero.upgLevels[u.id] || 0;
+      const cost = Math.round(u.baseCost * Math.pow(1.15, lvl));
+      if (hero.gold < cost) return false;
+      hero.gold -= cost;
+      hero.upgLevels[u.id] = lvl + 1;
+      if (u.stat === "maxhp") { hero.maxhp += u.per; hero.hp += u.per; }
+      else if (u.stat === "atk") hero.baseAtk += u.per;
+      else if (u.stat === "def") hero.baseDef += u.per;
+      log("Покращено: " + u.name, "loot");
+      updateHero(); // оновлює золото/статуси кнопок, але не перебудовує список
+      refreshRow();
+      saveGame();
+      return true;
+    }
+
+    // ---------- Зажим для повторних покупок ----------
+    let holdTimeout = null, holdInterval = null;
+    function stopHold(e) {
+      if (e && e.pointerId !== undefined) { try { btn.releasePointerCapture(e.pointerId); } catch (_) {} }
+      clearTimeout(holdTimeout); clearInterval(holdInterval);
+      holdTimeout = holdInterval = null;
+      btn.classList.remove("holding");
+    }
+    function startHold(e) {
+      e.preventDefault();
+      if (btn.disabled) return;
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      const bought = purchaseOnce();
+      if (!bought) return;
+      div.classList.remove("upgrade-flash"); void div.offsetWidth; div.classList.add("upgrade-flash");
+      if (btn.disabled) return; // золота вже не вистачить на наступну — далі не зажимаємо
+      btn.classList.add("holding");
+      holdTimeout = setTimeout(() => {
+        holdInterval = setInterval(() => {
+          if (btn.disabled || !purchaseOnce()) { stopHold(); return; }
+        }, 150);
+      }, 380); // затримка перед стартом повтору
+    }
+    btn.addEventListener("pointerdown", startHold);
+    btn.addEventListener("pointerup", stopHold);
+    btn.addEventListener("pointerleave", stopHold);
+    btn.addEventListener("pointercancel", stopHold);
+
+    refreshRow();
+    div.appendChild(info);
+    div.appendChild(btn);
+    el.appendChild(div);
+  });
+}
+
+const MAIN_TABS = ["battle", "hero", "log", "howto"];
+function switchMainTab(name) {
+  MAIN_TABS.forEach(t => {
+    const panel = document.getElementById("tab-" + t);
+    document.getElementById("tab-btn-" + t).classList.toggle("active", t === name);
+    if (t === name) {
+      panel.style.display = "";
+      panel.classList.remove("tab-fade-in");
+      void panel.offsetWidth; // reflow, щоб анімація перезапустилась
+      panel.classList.add("tab-fade-in");
+    } else {
+      panel.style.display = "none";
+    }
+  });
+}
+MAIN_TABS.forEach(t => {
+  document.getElementById("tab-btn-" + t).onclick = () => { SFX.click(); switchMainTab(t); };
+});
+
+const SUBTABS = ["artifacts", "weapon", "armor", "evolution"];
+function switchHeroSubtab(name) {
+  SUBTABS.forEach(t => {
+    const panel = document.getElementById("subtab-" + t);
+    document.getElementById("subtab-btn-" + t).classList.toggle("active", t === name);
+    panel.classList.toggle("active", t === name);
+    if (t === name) {
+      panel.classList.remove("tab-fade-in");
+      void panel.offsetWidth;
+      panel.classList.add("tab-fade-in");
+    }
+  });
+}
+SUBTABS.forEach(t => {
+  document.getElementById("subtab-btn-" + t).onclick = () => { SFX.click(); switchHeroSubtab(t); };
+});
+
+// ---------- Повний екран ----------
+const fsBtn = document.getElementById("fullscreen-btn");
+const fsTarget = document.getElementById("g");
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function updateFsIcon() {
+  const active = isFullscreen();
+  fsBtn.textContent = active ? "✕" : "⛶";
+  fsBtn.title = active ? "Вийти з повного екрана" : "Повний екран";
+}
+function toggleFullscreen() {
+  if (!isFullscreen()) {
+    const req = fsTarget.requestFullscreen || fsTarget.webkitRequestFullscreen;
+    if (req) req.call(fsTarget).catch(() => {});
+  } else {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) exit.call(document);
+  }
+}
+if (!(fsTarget.requestFullscreen || fsTarget.webkitRequestFullscreen)) {
+  fsBtn.classList.add("hidden"); // Fullscreen API не підтримується (напр. iOS Safari)
+} else {
+  fsBtn.onclick = toggleFullscreen;
+  document.addEventListener("fullscreenchange", updateFsIcon);
+  document.addEventListener("webkitfullscreenchange", updateFsIcon);
+}
+
+// ---------- Звук / вібро ----------
+const muteBtn = document.getElementById("mute-btn");
+function updateMuteIcon() {
+  muteBtn.textContent = soundMuted ? "🔇" : "🔊";
+  muteBtn.title = soundMuted ? "Увімкнути звук" : "Вимкнути звук";
+}
+muteBtn.onclick = () => {
+  soundMuted = !soundMuted;
+  localStorage.setItem("forest_guardian_muted", soundMuted ? "1" : "0");
+  updateMuteIcon();
+  if (!soundMuted) playTone(440, 0.08, "sine", 0.08);
+};
+updateMuteIcon();
+
+// ---------- Скидання прогресу ----------
+function resetProgress() {
+  localStorage.removeItem(SAVE_KEY);
+  hero = { lvl:1, xp:0, xpNext:50, hp:50, maxhp:50, baseAtk:5, baseDef:2, gold:0,
+    weapon:"w0", armor:"a0", goldMult:1, upgLevels:{u0:0,u1:0,u2:0}, artifacts:{},
+    dragonTiniDefeated:false, evolved:false, difficulty:"easy" };
+  hero["owns_w0"] = true;
+  hero["owns_a0"] = true;
+  zone = 0;
+  selectedChapter = 1;
+  battleMode = "auto";
+  skillCDs = { s0:0, s1:0, s2:0, s3:0, s4:0 };
+  regenTicks = 0;
+  awaitingCounter = false;
+  enemy = null;
+  spawnEnemy();
+  renderChapterTabs();
+  renderZones(); renderSkills(); renderItems(); renderArtifacts(); renderUpgrades(); renderEvolution();
+  renderBattleMode();
+  renderDifficulty();
+  updateHeroPortrait();
+  updateHero();
+  log("Прогрес скинуто. Починаємо заново, Страж Лісу!", "lvl");
+  SFX.click();
+  saveGame();
+}
+const resetOverlay = document.getElementById("reset-confirm-overlay");
+document.getElementById("reset-btn").onclick = () => resetOverlay.classList.remove("hidden");
+document.getElementById("reset-cancel-btn").onclick = () => resetOverlay.classList.add("hidden");
+document.getElementById("reset-confirm-btn").onclick = () => { resetOverlay.classList.add("hidden"); resetProgress(); };
+resetOverlay.onclick = (e) => { if (e.target.id === "reset-confirm-overlay") resetOverlay.classList.add("hidden"); };
+
+const hasSave = loadGame();
+hero["owns_w0"] = true;
+hero["owns_a0"] = true;
+{
+  const savedDiff = DIFFICULTIES.find(d => d.id === hero.difficulty);
+  if (!savedDiff || !isDifficultyUnlocked(savedDiff)) hero.difficulty = "easy";
+}
+selectedChapter = (ZONES[zone] && ZONES[zone].chapter) || 1;
+runLoadingScreen();
+spawnEnemy();
+renderChapterTabs();
+renderZones(); renderSkills(); renderItems(); renderArtifacts(); renderUpgrades(); renderEvolution();
+renderBattleMode();
+renderDifficulty();
+updateHeroPortrait();
+updateHero();
+log(hasSave ? "З поверненням, Страж Лісу! Прогрес відновлено." : "Ласкаво просимо, Страж Лісу!", "lvl");
+log("Перемикайся між вкладками Бій і Герой.", "");
+
+setInterval(() => {
+  tick++;
+  battleStep();
+  if (tick % 60 === 0) renderUpgrades();
+  if (tick % 10 === 0) saveGame(); // periodic autosave, catches HP drift mid-battle
+}, 500);
+
+window.addEventListener("beforeunload", saveGame);
+</script>
+</body>
+</html>
